@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mission Control | Deven</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <div class="dashboard">
+    <!-- Hero Section -->
+    <header class="card hero">
+      <h1>Deven</h1>
+      <p>Personal Mission Control</p>
+    </header>
+
+    <!-- Clock & Countdown Section -->
+    <aside class="card status-card">
+      <div id="clock" class="clock">00:00:00</div>
+      <div id="countdown" class="countdown">Winter Break Loading...</div>
+    </aside>
+
+    <!-- Quick Launch Section -->
+    <section class="launch-section">
+      <h2 class="section-title">Quick Launch</h2>
+      <div class="launch-grid">
+        <a href="https://speedcubing-timer.github.io" target="_blank" class="card launch-card">
+          <div class="launch-icon">⏱️</div>
+          <span>Speedcubing Timer</span>
+        </a>
+        <a href="https://physics-lab.github.io" target="_blank" class="card launch-card">
+          <div class="launch-icon">🔬</div>
+          <span>Physics Lab</span>
+        </a>
+        <a href="https://pomodoro-flow.github.io" target="_blank" class="card launch-card">
+          <div class="launch-icon">🍅</div>
+          <span>Pomodoro Flow</span>
+        </a>
+      </div>
+    </section>
+
+    <!-- Task Manager Section -->
+    <main class="card task-section">
+      <h2 class="section-title">Daily Priorities</h2>
+      <ul id="task-list" class="task-list"></ul>
+      <div class="task-input-container">
+        <input type="text" id="task-input" class="task-input" placeholder="Add a priority task...">
+        <button id="add-task-btn" class="add-btn">Add</button>
+      </div>
+    </main>
+
+    <!-- Scratchpad Section -->
+    <section class="card scratchpad-section">
+      <h2 class="section-title">Quick Scratchpad</h2>
+      <textarea id="scratchpad" class="scratchpad-area" placeholder="Jot down ideas..."></textarea>
+    </section>
+  </div>
+
+  <script>
+    // --- Clock & Countdown Logic ---
+    function updateClock() {
+      const now = new Date();
+      document.getElementById('clock').textContent = now.toLocaleTimeString([], { hour12: false });
+    }
+    setInterval(updateClock, 1000);
+    updateClock();
+
+    // Winter Break Countdown (Assuming Dec 20, 2026)
+    function updateCountdown() {
+      const targetDate = new Date('December 20, 2026 00:00:00').getTime();
+      const now = new Date().getTime();
+      const distance = targetDate - now;
+
+      if (distance < 0) {
+        document.getElementById('countdown').textContent = "Winter Break is here!";
+        return;
+      }
+
+      const days = Math.floor(distance / (1000 * 60 * 60 * 24));
+      const hours = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+      const minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
+      const seconds = Math.floor((distance % (1000 * 60)) / 1000);
+
+      document.getElementById('countdown').textContent = `${days}d ${hours}h ${minutes}m ${seconds}s to Winter Break`;
+    }
+    setInterval(updateCountdown, 1000);
+    updateCountdown();
+
+    // --- Task Manager Logic ---
+    const taskList = document.getElementById('task-list');
+    const taskInput = document.getElementById('task-input');
+    const addTaskBtn = document.getElementById('add-task-btn');
+
+    let tasks = JSON.parse(localStorage.getItem('deven_tasks')) || [];
+
+    function renderTasks() {
+      taskList.innerHTML = '';
+      tasks.forEach((task, index) => {
+        const li = document.createElement('li');
+        li.className = 'task-item';
+        li.innerHTML = `
+          <input type="checkbox" class="task-checkbox" ${task.completed ? 'checked' : ''} data-index="${index}">
+          <span class="task-text ${task.completed ? 'completed' : ''}">${task.text}</span>
+        `;
+        taskList.appendChild(li);
+      });
+      localStorage.setItem('deven_tasks', JSON.stringify(tasks));
+    }
+
+    function addTask() {
+      const text = taskInput.value.trim();
+      if (text) {
+        tasks.push({ text, completed: false });
+        taskInput.value = '';
+        renderTasks();
+      }
+    }
+
+    addTaskBtn.addEventListener('click', addTask);
+    taskInput.addEventListener('keypress', (e) => { if (e.key === 'Enter') addTask(); });
+
+    taskList.addEventListener('change', (e) => {
+      if (e.target.classList.contains('task-checkbox')) {
+        const index = e.target.dataset.index;
+        tasks[index].completed = e.target.checked;
+        renderTasks();
+      }
+    });
+
+    // --- Scratchpad Logic ---
+    const scratchpad = document.getElementById('scratchpad');
+    scratchpad.value = localStorage.getItem('deven_scratchpad') || '';
+    scratchpad.addEventListener('input', () => {
+      localStorage.setItem('deven_scratchpad', scratchpad.value);
+    });
+
+    // Initial Render
+    renderTasks();
+  </script>
+</body>
+</html>
